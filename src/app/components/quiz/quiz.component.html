@@ -1,0 +1,184 @@
+<div class="quiz-container">
+
+  <!-- MENU -->
+  <div *ngIf="state === 'menu'" class="quiz-menu">
+    <div class="quiz-header">
+      <h2>Ejercicios de Ortografía y Redacción</h2>
+      <p>Pon a prueba tus conocimientos en tildación, mayúsculas, uso de C/S/Z y puntuación.</p>
+    </div>
+
+    <!-- Pre-Test Oficial -->
+    <div class="mode-card mode-test" (click)="startTest()">
+      <div class="mode-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.89 22 5.99 22H18C19.1 22 20 21.1 20 20V8L14 2ZM16 18H8V16H16V18ZM16 14H8V12H16V14ZM13 9V3.5L18.5 9H13Z" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="mode-info">
+        <h3>Pre-Test Oficial</h3>
+        <p>Las {{ testQuestionCount }} preguntas del formulario de evaluación, organizadas en 4 bloques.</p>
+        <span class="mode-detail">Bloque A: Tildación · Bloque B: Mayúsculas · Bloque C: C/S/Z · Bloque D: Puntuación</span>
+      </div>
+      <div class="mode-arrow">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M8.59 16.59L13.17 12L8.59 7.41L10 6L16 12L10 18L8.59 16.59Z" fill="currentColor"/></svg>
+      </div>
+    </div>
+
+    <!-- Práctica Adicional -->
+    <div class="mode-card mode-practice" (click)="startPractice()">
+      <div class="mode-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20ZM12.5 7H11V13L16.25 16.15L17 14.92L12.5 12.25V7Z" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="mode-info">
+        <h3>Práctica Adicional</h3>
+        <p>{{ practiceQuestionCount }} preguntas extra de refuerzo para profundizar en cada tema.</p>
+      </div>
+      <div class="mode-arrow">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M8.59 16.59L13.17 12L8.59 7.41L10 6L16 12L10 18L8.59 16.59Z" fill="currentColor"/></svg>
+      </div>
+    </div>
+
+    <!-- Por Bloque -->
+    <div class="section-title">Practicar por bloque temático</div>
+    <div class="block-grid">
+      <div *ngFor="let block of allBlocks"
+           class="block-card"
+           (click)="startBlock(block)">
+        <span class="block-label">{{ getBlockLabel(block) }}</span>
+        <span class="block-count">{{ getBlockQuestionCount(block) }} preguntas</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYING -->
+  <div *ngIf="state === 'playing' && currentQuestion" class="quiz-playing">
+    <div class="quiz-progress">
+      <div class="progress-info">
+        <span class="mode-badge">{{ modeLabel }}</span>
+        <span>Pregunta {{ currentIndex + 1 }} de {{ questions.length }}</span>
+        <span class="block-badge">{{ getBlockLabel(currentQuestion.block) }}</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="progressPercent"></div>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <h3 class="question-text">{{ currentQuestion.question }}</h3>
+
+      <div class="options-list">
+        <button
+          *ngFor="let option of currentQuestion.options; let i = index"
+          class="option-btn"
+          [class.selected]="selectedOption === i"
+          [class.correct]="answered && i === currentQuestion.correctIndex"
+          [class.incorrect]="answered && selectedOption === i && i !== currentQuestion.correctIndex"
+          [disabled]="answered"
+          (click)="selectOption(i)">
+          <span class="option-letter">{{ 'ABCD'[i] }}</span>
+          <span class="option-text">{{ option }}</span>
+          <span *ngIf="answered && i === currentQuestion.correctIndex" class="option-icon correct-icon">&#10003;</span>
+          <span *ngIf="answered && selectedOption === i && i !== currentQuestion.correctIndex" class="option-icon incorrect-icon">&#10007;</span>
+        </button>
+      </div>
+
+      <div *ngIf="answered" class="feedback-box" [class.feedback-correct]="lastAnswerCorrect" [class.feedback-incorrect]="!lastAnswerCorrect">
+        <div class="feedback-header">
+          <span *ngIf="lastAnswerCorrect" class="feedback-title correct-title">¡Correcto!</span>
+          <span *ngIf="!lastAnswerCorrect" class="feedback-title incorrect-title">Incorrecto</span>
+        </div>
+        <p class="feedback-explanation">{{ lastExplanation }}</p>
+      </div>
+
+      <div class="question-actions">
+        <button
+          *ngIf="!answered"
+          class="confirm-btn"
+          [disabled]="selectedOption === null"
+          (click)="confirmAnswer()">
+          Confirmar respuesta
+        </button>
+        <button
+          *ngIf="answered"
+          class="next-btn"
+          (click)="nextQuestion()">
+          {{ currentIndex < questions.length - 1 ? 'Siguiente pregunta' : 'Ver resultados' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div *ngIf="state === 'results' && result" class="quiz-results">
+    <div class="results-header">
+      <span class="results-mode">{{ modeLabel }}</span>
+      <h2>Resultados</h2>
+    </div>
+
+    <div class="score-circle" [ngClass]="getScoreClass()">
+      <div class="score-number">{{ result.score }}%</div>
+      <div class="score-detail">{{ result.correctAnswers }}/{{ result.totalQuestions }}</div>
+    </div>
+
+    <p class="score-message" [ngClass]="getScoreClass()">{{ getScoreMessage() }}</p>
+
+    <div class="results-by-block">
+      <h3>Desglose por bloque</h3>
+      <div class="block-results">
+        <div *ngFor="let br of result.byBlock" class="block-result-card" [class.block-perfect]="br.correct === br.total && br.total > 0" [class.hidden-block]="br.total === 0">
+          <div class="block-result-header">
+            <span class="block-name">{{ getBlockLabel(br.block) }}</span>
+            <span class="block-score">{{ br.correct }}/{{ br.total }}</span>
+          </div>
+          <div class="block-bar">
+            <div class="block-bar-fill" [style.width.%]="br.total > 0 ? (br.correct / br.total * 100) : 0"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-actions">
+      <button class="review-btn" (click)="reviewAnswers()">Revisar respuestas</button>
+      <button class="retry-btn" (click)="backToMenu()">Volver al menú</button>
+    </div>
+  </div>
+
+  <!-- REVIEW -->
+  <div *ngIf="state === 'review' && currentQuestion" class="quiz-review">
+    <div class="review-header">
+      <h3>Revisión: Pregunta {{ currentIndex + 1 }} de {{ questions.length }}</h3>
+      <span class="block-badge">{{ getBlockLabel(currentQuestion.block) }}</span>
+    </div>
+
+    <div class="question-card">
+      <h3 class="question-text">{{ currentQuestion.question }}</h3>
+
+      <div class="options-list">
+        <button
+          *ngFor="let option of currentQuestion.options; let i = index"
+          class="option-btn"
+          [class.correct]="i === currentQuestion.correctIndex"
+          [class.incorrect]="getReviewAttempt()?.selectedIndex === i && i !== currentQuestion.correctIndex"
+          [class.user-selected]="getReviewAttempt()?.selectedIndex === i"
+          disabled>
+          <span class="option-letter">{{ 'ABCD'[i] }}</span>
+          <span class="option-text">{{ option }}</span>
+          <span *ngIf="i === currentQuestion.correctIndex" class="option-icon correct-icon">&#10003;</span>
+          <span *ngIf="getReviewAttempt()?.selectedIndex === i && i !== currentQuestion.correctIndex" class="option-icon incorrect-icon">&#10007;</span>
+        </button>
+      </div>
+
+      <div class="feedback-box feedback-neutral">
+        <p class="feedback-explanation">{{ currentQuestion.explanation }}</p>
+      </div>
+    </div>
+
+    <div class="review-nav">
+      <button class="nav-btn" [disabled]="currentIndex === 0" (click)="prevReview()">Anterior</button>
+      <button class="nav-btn" [disabled]="currentIndex >= questions.length - 1" (click)="nextReview()">Siguiente</button>
+      <button class="back-btn" (click)="backToMenu()">Volver al menú</button>
+    </div>
+  </div>
+</div>

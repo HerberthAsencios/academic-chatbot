@@ -1,0 +1,105 @@
+<div class="chat-container">
+  <div class="chat-messages" #messagesContainer role="log" aria-live="polite">
+
+    <!-- Welcome / Empty state -->
+    <div *ngIf="messages.length === 0 && !isLoading" class="welcome-message">
+      <div class="welcome-card">
+        <div class="welcome-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3L1 9L5 11.18V17.18L12 21L19 17.18V11.18L21 10.09V17H23V9L12 3ZM18.82 9L12 12.72L5.18 9L12 5.28L18.82 9ZM17 15.99L12 18.72L7 15.99V12.27L12 15L17 12.27V15.99Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <h3>Asistente de Comunicación Académica</h3>
+        <p>Puedo ayudarte a mejorar tu redacción, ortografía y uso de tildes. Escribe un texto y te daré retroalimentación personalizada.</p>
+        <div class="welcome-hints">
+          <div class="hint-chip">Corregir ortografía</div>
+          <div class="hint-chip">Mejorar redacción</div>
+          <div class="hint-chip">Uso de tildes</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div *ngFor="let message of messages" class="message" [ngClass]="{'user-message': message.isUser, 'ai-message': !message.isUser}">
+      <div *ngIf="!message.isUser" class="ai-avatar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3L1 9L5 11.18V17.18L12 21L19 17.18V11.18L21 10.09V17H23V9L12 3Z" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="message-content">
+        <div class="message-bubble" [ngClass]="{'user-bubble': message.isUser, 'ai-bubble': !message.isUser}">
+          <div class="message-text" [innerHTML]="formatMessage(message.text)"></div>
+          <div *ngIf="message.corrections && message.corrections.length > 0" class="corrections">
+            <div class="section-label">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" fill="currentColor"/></svg>
+              Correcciones
+            </div>
+            <ul>
+              <li *ngFor="let correction of message.corrections">{{ correction }}</li>
+            </ul>
+          </div>
+          <div *ngIf="message.suggestions && message.suggestions.length > 0" class="suggestions">
+            <div class="section-label">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M9 21c0 .5.4 1 1 1h4c.6 0 1-.5 1-1v-1H9v1zm3-19C8.1 2 5 5.1 5 9c0 2.4 1.2 4.5 3 5.7V17c0 .5.4 1 1 1h6c.6 0 1-.5 1-1v-2.3c1.8-1.3 3-3.4 3-5.7 0-3.9-3.1-7-7-7z" fill="currentColor"/></svg>
+              Sugerencias
+            </div>
+            <ul>
+              <li *ngFor="let suggestion of message.suggestions" [innerHTML]="suggestion"></li>
+            </ul>
+          </div>
+        </div>
+        <div class="message-time">{{ formatTime(message.timestamp) }}</div>
+      </div>
+    </div>
+
+    <!-- Typing indicator -->
+    <div *ngIf="isLoading" class="message ai-message">
+      <div class="ai-avatar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3L1 9L5 11.18V17.18L12 21L19 17.18V11.18L21 10.09V17H23V9L12 3Z" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="message-content">
+        <div class="message-bubble ai-bubble">
+          <div class="typing-indicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+          <span class="loading-text">Analizando tu texto...</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Input area -->
+  <div class="chat-input-area">
+    <div class="chat-input">
+      <textarea
+        placeholder="Escribe tu texto aquí para revisarlo..."
+        [(ngModel)]="inputText"
+        (keydown)="onKeyDown($event)"
+        [disabled]="isLoading"
+        class="text-input"
+        rows="2"
+        maxlength="1000"
+        aria-label="Texto para revisar"></textarea>
+      <div class="input-footer">
+        <span class="char-counter"
+              [ngClass]="{'warning': inputText.length > 500, 'error': inputText.length > 900}">
+          {{ inputText.length }}/1000
+        </span>
+        <button
+          (click)="sendMessage()"
+          [disabled]="!inputText.trim() || isLoading"
+          class="send-button"
+          title="Enviar (Enter)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M2.01 21L23 12L2.01 3L2 10L17 12L2 14L2.01 21Z" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

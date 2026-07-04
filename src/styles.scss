@@ -1,1 +1,122 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --bg-primary: #f0f2f5;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f8f9fb;
+  --bg-chat: #eef1f6;
+  --text-primary: #1a1d26;
+  --text-secondary: #5f6577;
+  --text-tertiary: #9ca3b4;
+  --border-color: #e2e5ec;
+  --border-subtle: #eef0f4;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 12px 40px rgba(0, 0, 0, 0.12);
+  --primary-color: #4f6ef7;
+  --primary-hover: #3b5ae0;
+  --primary-light: rgba(79, 110, 247, 0.08);
+  --primary-glow: rgba(79, 110, 247, 0.15);
+  --accent-gradient: linear-gradient(135deg, #4f6ef7 0%, #7c5cf5 50%, #a855f7 100%);
+  --header-gradient: linear-gradient(135deg, #1e2a4a 0%, #2d3b6b 50%, #3a4d8c 100%);
+  --error-bg: #fef2f2;
+  --error-text: #dc2626;
+  --success-bg: #f0fdf4;
+  --success-text: #16a34a;
+  --warning-bg: #fffbeb;
+  --warning-text: #d97706;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.25s ease;
+  --transition-slow: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  --bg-primary: #0f1117;
+  --bg-secondary: #1a1d2e;
+  --bg-tertiary: #242840;
+  --bg-chat: #151828;
+  --text-primary: #e8eaf0;
+  --text-secondary: #a0a6b8;
+  --text-tertiary: #6b7190;
+  --border-color: #2e3350;
+  --border-subtle: #232742;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.35);
+  --shadow-xl: 0 12px 40px rgba(0, 0, 0, 0.4);
+  --primary-color: #6b8aff;
+  --primary-hover: #5a78f0;
+  --primary-light: rgba(107, 138, 255, 0.1);
+  --primary-glow: rgba(107, 138, 255, 0.2);
+  --accent-gradient: linear-gradient(135deg, #6b8aff 0%, #9b7cff 50%, #c084fc 100%);
+  --header-gradient: linear-gradient(135deg, #141830 0%, #1e2445 50%, #262e5a 100%);
+  --error-bg: #2d1515;
+  --error-text: #f87171;
+  --success-bg: #112418;
+  --success-text: #4ade80;
+  --warning-bg: #2d2011;
+  --warning-text: #fbbf24;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--transition-slow), color var(--transition-slow);
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  outline: none;
+  font-family: inherit;
+}
+
+input, textarea {
+  font-family: inherit;
+  outline: none;
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 10px;
+
+  &:hover {
+    background: var(--text-tertiary);
+  }
+}
+
+::selection {
+  background: var(--primary-color);
+  color: white;
+}
